@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Douluo Dalu — Soul Awakening (Simulasi)</title>
+
+<!-- Google fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+
+<!-- html2canvas for export -->
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+  :root{
+    --bg1:#050918; --bg2:#081026;
+    --accent:#ffd166; --accent-2:#06f0ff;
+    --card:#0b1220cc; --glass: rgba(255,255,255,0.03);
+    --muted:#9fb7ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; font-family:'Poppins',sans-serif;
+    background: radial-gradient(800px 400px at 10% 10%, rgba(6,12,40,0.6), transparent),
+                radial-gradient(700px 300px at 90% 90%, rgba(3,6,12,0.55), transparent),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#e7f3ff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* NAVBAR */
+  header.top{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; gap:12px;
+    position:sticky; top:0; z-index:50;
+    background: linear-gradient(180deg, rgba(2,4,10,0.6), rgba(2,4,10,0.2));
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid rgba(255,255,255,0.02);
+  }
+  .brand{display:flex; gap:12px; align-items:center}
+  .logo{
+    width:46px;height:46px;border-radius:10px; background: linear-gradient(135deg,var(--accent),#ff8a00);
+    display:flex; align-items:center; justify-content:center; font-weight:700; color:#04121a; font-family:'Cinzel',serif;
+    box-shadow: 0 6px 30px rgba(255,209,102,0.06);
+  }
+  nav{display:flex; gap:10px; flex-wrap:wrap}
+  nav button{background:transparent;border:none;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600}
+  nav button.active{color:var(--accent-2); text-shadow:0 4px 20px rgba(6,240,255,0.06)}
+  .actions{display:flex; gap:8px; align-items:center}
+  .btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),#ffb74d); color:#051018; border:none;}
+
+  /* LAYOUT */
+  .wrap{max-width:1100px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:1fr 340px;gap:20px}
+  @media (max-width:980px){ .wrap{grid-template-columns:1fr; padding:0 14px} nav{display:none} header.top{padding:12px} }
+
+  /* LEFT COLUMN (content) */
+  main.content{padding-bottom:60px}
+
+  .panel{background:var(--card); padding:18px; border-radius:14px; box-shadow:0 8px 40px rgba(2,6,12,0.6); border:1px solid rgba(255,255,255,0.03); margin-bottom:18px}
+  h2.panel-title{margin:0 0 8px 0; font-weight:700; color:var(--accent-2)}
+
+  /* FORM */
+  .form-row{display:flex; gap:10px; margin-bottom:10px}
+  .form-row .col{flex:1}
+  label.small{display:block;font-size:12px;color:#bcd6ff;margin-bottom:6px}
+  input, select, textarea{width:100%; padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px}
+
+  /* RESULT CARD */
+  .result-card{margin-top:12px;padding:18px;border-radius:14px;background:linear-gradient(180deg, rgba(6,12,24,0.6), rgba(3,6,12,0.5)); position:relative; overflow:visible}
+  .result-hero{display:flex;flex-direction:column;align-items:center; gap:6px}
+  .result-hero .name{font-size:20px;font-weight:700}
+  .result-hero .meta{font-size:13px;color:var(--muted)}
+  .level-badge{padding:8px 12px;border-radius:999px;background:linear-gradient(90deg,var(--accent-2),#8ef3ff); color:#021018;font-weight:700; box-shadow:0 12px 40px rgba(6,240,255,0.06)}
+
+  /* SPIRIT RINGS area */
+  .rings-wrap{display:flex; gap:12px; align-items:center; justify-content:center; margin-top:12px; flex-wrap:wrap}
+  .ring{width:56px;height:56px;border-radius:50%; border:4px solid; display:flex;align-items:center;justify-content:center; position:relative}
+  .ring::after{content:'';position:absolute;inset:-6px;border-radius:50%;opacity:0.55;filter:blur(10px)}
+  .ring.spin{animation: spin 3.6s linear infinite}
+  @keyframes spin{ from{transform: rotate(0deg)} to{transform: rotate(360deg)} }
+
+  /* per-rank colors */
+  .r01{border-color:#bdbdbd; color:#ddd} .r01::after{box-shadow:0 0 18px #bdbdbd}
+  .r02{border-color:#7ed957; color:#bfffb6} .r02::after{box-shadow:0 0 26px #65f36b}
+  .r03{border-color:#3aa7ff; color:#cfefff} .r03::after{box-shadow:0 0 26px #3aa7ff}
+  .r04{border-color:#8b5cf6; color:#e5d6ff} .r04::after{box-shadow:0 0 26px #8b5cf6}
+  .r05{border-color:#ffd166; color:#241f00} .r05::after{box-shadow:0 0 26px #ffd166}
+  .r06{border-color:#ff7a3c; color:#fff0e6} .r06::after{box-shadow:0 0 26px #ff7a3c}
+  .r07{border-color:#ff4d4d; color:#fff0f0} .r07::after{box-shadow:0 0 26px #ff4d4d}
+  .r08{border-color:#06f0ff; color:#e6ffff} .r08::after{box-shadow:0 0 26px #06f0ff}
+  .r09{border-color:#ffffff; color:#ffffff} .r09::after{box-shadow:0 0 32px #ffffff}
+
+  /* RIGHT COLUMN (sidebar) */
+  aside.sidebar{position:sticky; top:86px}
+  .card-side{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.08)); border:1px solid rgba(255,255,255,0.02)}
+  .lb-item{display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-radius:8px; background:rgba(255,255,255,0.02); margin-bottom:8px}
+
+  /* NAV MOBILE (bottom sticky) */
+  .bottom-nav{display:none}
+  @media (max-width:980px){
+    nav{display:none}
+    .bottom-nav{display:flex; position:fixed; bottom:12px; left:50%; transform:translateX(-50%); gap:10px; background:rgba(2,4,8,0.6); padding:6px;border-radius:999px; z-index:80}
+    .bottom-nav button{background:transparent;color:var(--muted);border:none;padding:8px 10px;border-radius:8px}
+  }
+
+  /* small typography */
+  .muted{color:var(--muted); font-size:13px}
+  .section-title{font-weight:700; color:var(--accent); margin-bottom:8px}
+  a.link{color:var(--accent-2); text-decoration:none}
+  footer.appfoot{margin-top:20px;text-align:center;color:#93aefa;font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top">
+  <div class="brand">
+    <div class="logo">SD</div>
+    <div>
+      <div style="font-weight:700">Douluo Dalu — Soul Land</div>
+      <div style="font-size:12px;color:var(--muted)">Kultivasi & Spirit Rings</div>
+    </div>
+  </div>
+
+  <nav id="mainNav">
+    <button data-target="home" class="active">Beranda</button>
+    <button data-target="levels">Tingkat Spirit</button>
+    <button data-target="sects">Sekolah & Sekte</button>
+    <button data-target="quiz">Tes Roh-mu</button>
+    <button data-target="arena">Arena</button>
+    <button data-target="leaderboard">Leaderboard</button>
+    <button data-target="encyclo">Ensiklopedia</button>
+    <button data-target="gallery">Galeri Cincin</button>
+    <button data-target="about">Tentang</button>
+    <button data-target="profile">Profil</button>
+  </nav>
+
+  <div class="actions">
+    <button id="themeBtn" class="btn">Tema</button>
+    <button id="resetBtn" class="btn">Reset Data</button>
+  </div>
+</header>
+
+<!-- MAIN WRAP -->
+<div class="wrap">
+  <!-- content -->
+  <main class="content">
+
+    <!-- HOME -->
+    <section id="home" class="panel" data-section>
+      <h2 class="panel-title">Beranda — Uji Kultivasi</h2>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <div style="flex:1;min-width:260px">
+          <div class="panel" style="padding:12px">
+            <div class="section-title">Form Identitas</div>
+            <div class="form-row">
+              <div class="col"><label class="small">Nama Kultivator</label><input id="iname" placeholder="isi"></div>
+              <div class="col"><label class="small">Umur Dunia Fana</label><input id="iage" type="number" value="20"></div>
+            </div>
+            <div class="form-row">
+              <div class="col"><label class="small">Sekte</label>
+                <select id="isect">
+                  <option value="Tang Sect">Tang Sect</option>
+                  <option value="Shrek Academy">Shrek Academy</option>
+                  <option value="Spirit Hall">Spirit Hall</option>
+                  <option value="Sea God Island">Sea God Island</option>
+                  <option value="Clear Sky Clan">Clear Sky Clan</option>
+                </select>
+              </div>
+              <div class="col"><label class="small">Jam Latihan / Hari</label><input id="itrain" type="number" value="3"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="runAwaken" class="btn primary">🔮 Uji Kultivasi</button>
+              <button id="randFill" class="btn">🎲 Acak</button>
+              <button id="downloadDemo" class="btn">📸 Demo Card</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:260px">
+          <div class="panel" style="padding:12px">
+            <div class="section-title">Petunjuk Singkat</div>
+            <div class="muted">Isikan data lalu tekan "Uji Kultivasi". Hasil muncul sebagai kartu Spirit Power dengan animasi cincin (ring). Simpan hasil ke leaderboard untuk dipamerkan.</div>
+            <hr style="margin:12px 0;border-color:rgba(255,255,255,0.03)">
+            <div class="section-title">Quick Actions</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" id="openQuiz">Tes Roh-mu</button>
+              <button class="btn" id="openGallery">Galeri Cincin</button>
+              <button class="btn" id="openArena">Arena</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- result card -->
+      <div id="resultCard" class="result-card" aria-hidden="true">
+        <div class="result-hero">
+          <div class="name" id="rName">—</div>
+          <div class="meta" id="rMeta">—</div>
+          <div style="margin-top:8px"><span class="level-badge" id="rLevel">—</span></div>
+        </div>
+
+        <div class="rings-wrap" id="ringsWrap" aria-hidden="true" style="margin-top:14px"></div>
+
+        <div style="margin-top:12px; display:flex; gap:10px; justify-content:center">
+          <button class="btn" id="saveBtnSide">💾 Simpan ke Leaderboard</button>
+          <button class="btn" id="shareBtnSide">📤 Bagikan (copy teks)</button>
+          <button class="btn" id="exportBtnSide">📸 Unduh Kartu</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEVELS -->
+    <section id="levels" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Tingkat Spirit Power</h2>
+      <div class="muted">Daftar level dari rendah ke tinggi, warna cincin, dan deskripsi singkat.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <!-- generate from JS -->
+        <div id="levelsList"></div>
+      </div>
+    </section>
+
+    <!-- SECTS -->
+    <section id="sects" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Sekolah & Sekte</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px" id="sectsGrid"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Tes Roh-mu</h2>
+      <div id="quizCard">
+        <div id="quizQ" style="font-weight:700;margin-bottom:8px">Jawaban singkat akan menentukan tipe Roh-mu.</div>
+        <div id="quizOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div style="margin-top:10px"><button id="startQuizBtn" class="btn primary">Mulai Tes</button></div>
+        <div id="quizResult" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ARENA -->
+    <section id="arena" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Arena Spirit Battle (Simulasi)</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px">
+          <label class="small">Pilih karaktermu</label>
+          <input id="arenaName" placeholder="Nama pahlawan">
+          <div style="margin-top:8px"><button id="arenaFight" class="btn primary">⚔️ Mulai Pertarungan</button></div>
+        </div>
+        <div style="flex:1;min-width:260px">
+          <label class="small">Hasil Pertarungan</label>
+          <div id="arenaLog" style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);min-height:120px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="leaderboard" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Leaderboard Lokal</h2>
+      <div id="leaderboardList" style="margin-top:12px"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="clearLB" class="btn">Reset Leaderboard</button>
+        <button id="exportLB" class="btn">Export JSON</button>
+      </div>
+    </section>
+
+    <!-- ENCYCLOPEDIA -->
+    <section id="encyclo" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Ensiklopedia Roh & Cincin</h2>
+      <div id="encycloGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"></div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Spirit Ring Gallery</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center" id="galleryWrap"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Tentang Dunia Douluo</h2>
+      <p class="muted">Versi demo edukasi/hiburan — terinspirasi dari Douluo Dalu (Soul Land). Konten ini bukan materi resmi.</p>
+      <div style="margin-top:10px">
+        <p class="muted">Fitur: uji kultivasi, ring animation, quiz, arena battle sederhana, leaderboard lokal, export hasil kartu.</p>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="panel" data-section style="display:none">
+      <h2 class="panel-title">Profil & Pengaturan</h2>
+      <label class="small">Nama Default</label>
+      <input id="profileName" placeholder="Simpan nama untuk pengisian cepat">
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button id="saveProfile" class="btn">Simpan Profil</button>
+        <button id="loadProfile" class="btn">Gunakan Profil</button>
+      </div>
+      <div style="margin-top:12px">
+        <label class="small">Tema</label>
+        <select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select>
+      </div>
+    </section>
+
+    <footer class="appfoot">© 2025 Soul Awakening — Demo. Data disimpan lokal (browser).</footer>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="card-side panel">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:700">Top Kultivator</div>
+          <div style="font-size:12px;color:var(--muted)">Leaderboard lokal</div>
+        </div>
+        <div><button id="openLeader" class="btn">Lihat</button></div>
+      </div>
+      <div id="sideLB" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card-side panel" style="margin-top:12px">
+      <div style="font-weight:700">Ring Preview</div>
+      <div style="margin-top:10px" id="sideRingPreview"></div>
+    </div>
+
+    <div class="card-side panel" style="margin-top:12px">
+      <div style="font-weight:700">Aksi Cepat</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <button class="btn" id="gotoHome">🏠 Beranda</button>
+        <button class="btn" id="gotoGallery">💠 Galeri</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- BOTTOM NAV for mobile -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <button data-target="home">Beranda</button>
+  <button data-target="quiz">Tes</button>
+  <button data-target="gallery">Galeri</button>
+  <button data-target="leaderboard">LB</button>
+</div>
+
+<script>
+/* ========== Data ========== */
+const LEVELS = [
+  {key:'Spirit Trainee',min:0,max:4,colorClass:'r01',desc:'Pemula roh — baru menguasai dasar.'},
+  {key:'Spirit Master',min:5,max:9,colorClass:'r02',desc:'Menguasai kontrol dasar roh.'},
+  {key:'Spirit Grandmaster',min:10,max:14,colorClass:'r03',desc:'Kekuatan menonjol, mampu mengalahkan pasukan.'},
+  {key:'Spirit Elder',min:15,max:19,colorClass:'r04',desc:'Pemimpin kecil, aura kuat.'},
+  {key:'Spirit Ancestor',min:20,max:24,colorClass:'r05',desc:'Langka — kemampuan dahsyat.'},
+  {key:'Spirit King',min:25,max:29,colorClass:'r06',desc:'Sangat kuat, penguasa wilayah.'},
+  {key:'Spirit Emperor',min:30,max:34,colorClass:'r07',desc:'Setingkat legenda.'},
+  {key:'Spirit Sage',min:35,max:39,colorClass:'r08',desc:'Hampir menyentuh tingkat dewa.'},
+  {key:'Spirit Douluo',min:40,max:44,colorClass:'r09',desc:'Kekuatan nyaris tak tertandingi.'}
+];
+
+const SECTS = [
+  {name:'Tang Sect', lore:'Sekte terkenal karena teknik tersembunyi Senjata.'},
+  {name:'Shrek Academy', lore:'Akademi yang membentuk tim kuat generasi baru.'},
+  {name:'Spirit Hall', lore:'Organisasi besar yang mengatur banyak hal roh.'},
+  {name:'Sea God Island', lore:'Kekuatan laut dan roh kuat bersatu.'},
+  {name:'Clear Sky Clan', lore:'Klan yang mengandalkan kecepatan & agresi.'}
+];
+
+const SPIRITS = [
+  {name:'Blue Silver Grass',type:'Plant',desc:'Plant-type, versatile and recovery.'},
+  {name:'Clear Sky Hammer',type:'Weapon',desc:'Weapon-type, powerful physical attacks.'},
+  {name:'Thunder Wolf',type:'Beast',desc:'Beast-type, speed and thunder power.'},
+  {name:'Phoenix Flame',type:'Spirit',desc:'Spirit-type, fire and rebirth.'}
+];
+
+/* ========== Utility ========== */
+function $(id){ return document.getElementById(id) }
+function qq(sel){ return document.querySelectorAll(sel) }
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  // highlight nav
+  qq('nav button').forEach(b=>b.classList.remove('active'));
+  const btn = document.querySelector(`nav button[data-target="${id}"]`);
+  if(btn) btn.classList.add('active');
+}
+
+/* ========== NAV HANDLING ========== */
+qq('nav button').forEach(b=>{
+  b.addEventListener('click', ()=> {
+    const t = b.dataset.target;
+    // show/hide sections (single page)
+    qq('[data-section]').forEach(s=> s.style.display = (s.id===t)?'block':'none');
+    qq('nav button').forEach(x=> x.classList.remove('active'));
+    b.classList.add('active');
+    // mobile bottom nav
+    if(window.innerWidth<=980) document.getElementById('bottomNav').style.display='flex';
+  });
+});
+
+/* mobile bottom nav */
+if(window.innerWidth<=980){
+  document.getElementById('bottomNav').style.display='flex';
+  qq('.bottom-nav button').forEach(b=> b.addEventListener('click', ()=> scrollToSection(b.dataset.target)));
+}
+
+/* quick sidebar buttons */
+$('openLeader').addEventListener('click', ()=>{ qq('nav button[data-target="leaderboard"]')[0].click(); renderLeaderboard() })
+$('gotoHome').addEventListener('click', ()=> scrollToSection('home'))
+$('gotoGallery').addEventListener('click', ()=> scrollToSection('gallery'))
+
+/* ========== INIT LISTS ========== */
+function renderLevels(){
+  const wrap = $('levelsList'); wrap.innerHTML='';
+  LEVELS.forEach(l=>{
+    const div = document.createElement('div');
+    div.className='panel';
+    div.style.padding='10px';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>${l.key}</strong><div class="muted">${l.desc}</div></div>
+      <div style="text-align:right"><span style="font-weight:700">${l.min}–${l.max}</span><div class="${l.colorClass}" style="display:inline-block;padding:8px;border-radius:999px;margin-left:8px"></div></div>
+    </div>`;
+    wrap.appendChild(div);
+  });
+}
+function renderSects(){
+  const grid = $('sectsGrid'); grid.innerHTML='';
+  SECTS.forEach(s=>{
+    const d = document.createElement('div');
+    d.className='panel';
+    d.innerHTML = `<div style="font-weight:700">${s.name}</div><div class="muted" style="margin-top:6px">${s.lore}</div><div style="margin-top:8px"><button class="btn" onclick='showSect("${s.name}")'>Lihat</button></div>`;
+    grid.appendChild(d);
+  });
+}
+function showSect(name){
+  const s = SECTS.find(x=>x.name===name);
+  alert(`${s.name}\n\n${s.lore}\n\n(Preview lore singkat)`);
+}
+function renderEncyclo(){
+  const g = $('encycloGrid'); g.innerHTML='';
+  SPIRITS.forEach(s=>{
+    const el = document.createElement('div'); el.className='panel';
+    el.innerHTML = `<div style="font-weight:700">${s.name}</div><div class="muted" style="margin-top:6px">${s.type}</div><div style="margin-top:8px">${s.desc}</div>`;
+    g.appendChild(el)
+  })
+}
+function renderGallery(){
+  const w = $('galleryWrap'); w.innerHTML='';
+  // create visuals for 9 kinds
+  for(let i=1;i<=9;i++){
+    const el = document.createElement('div'); el.style.width='120px'; el.style.height='160px';
+    el.className='panel';
+    const cls = 'r0'+(i<=9?i:9);
+    el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%">
+      <div class="ring spin ${cls}" style="width:80px;height:80px;border-width:5px;margin-bottom:8px"></div>
+      <div style="font-weight:700">${i} Ring</div>
+      <div class="muted" style="font-size:12px">Warna & aura ${i}</div>
+    </div>`;
+    w.appendChild(el);
+  }
+}
+
+/* ========== RENDER SIDEBAR PREVIEWS ========== */
+function renderSidePreview(){
+  const p = $('sideRingPreview'); p.innerHTML='';
+  const r = document.createElement('div'); r.className='ring r05 spin'; r.style.width='56px'; r.style.height='56px'; p.appendChild(r);
+}
+function renderSideLB(){
+  const raw = JSON.parse(localStorage.getItem('sd_lb')||'[]');
+  const out = $('sideLB'); out.innerHTML='';
+  raw.slice(0,5).forEach((it,idx)=>{
+    const div = document.createElement('div'); div.className='lb-item';
+    div.innerHTML = `<div style="font-weight:600">${it.name}</div><div style="font-size:12px;color:var(--muted)">${it.level}</div>`;
+    out.appendChild(div);
+  });
+}
+
+/* ========== AWAKEN LOGIC (Beranda) ========== */
+function determineScore(age,train){
+  // base from age & train hours & randomness
+  let s = Math.max(0, Math.floor((train*2) + (age/2) - 6 + (Math.random()*6)));
+  return s;
+}
+function findLevel(score){
+  return LEVELS.find(l=> score>=l.min && score<=l.max) || LEVELS[LEVELS.length-1];
+}
+function showRingsForLevel(level){
+  const wrap = $('ringsWrap'); wrap.innerHTML='';
+  // number of rings depend on level index + some random
+  const idx = LEVELS.indexOf(level);
+  const count = Math.min(9, Math.max(1, idx+1 + Math.floor(Math.random()*2)));
+  for(let i=0;i<count;i++){
+    const div = document.createElement('div'); div.className='ring spin ' + (LEVELS[Math.min(i,LEVELS.length-1)].colorClass);
+    // small icon maybe
+    div.innerHTML = `<div style="font-size:10px;opacity:0.9">${i+1}</div>`;
+    wrap.appendChild(div);
+  }
+}
+
+/* UI: run awaken */
+$('runAwaken').addEventListener('click', ()=>{
+  const name = $('iname').value.trim() || 'Anon';
+  const age = parseInt($('iage').value) || 18;
+  const sect = $('isect').value;
+  const train = parseFloat($('itrain').value) || 2;
+  const score = determineScore(age,train);
+  const level = findLevel(score);
+  // display
+  $('rName').textContent = `${name} dari Sekte ${sect}`;
+  $('rMeta').textContent = `Jam latihan: ${train} jam/hari • Skor: ${score}`;
+  $('rLevel').textContent = level.key;
+  showRingsForLevel(level);
+  $('resultCard').style.display='block';
+  $('resultCard').setAttribute('aria-hidden','false');
+});
+
+/* Save & share actions */
+$('saveBtnSide').addEventListener('click', ()=>{
+  const name = $('rName').textContent || 'Anon';
+  const level = $('rLevel').textContent || 'Unknown';
+  const list = JSON.parse(localStorage.getItem('sd_lb')||'[]');
+  list.unshift({name, level, time:(new Date()).toLocaleString()});
+  localStorage.setItem('sd_lb', JSON.stringify(list.slice(0,100)));
+  alert('Tersimpan ke leaderboard lokal ✓');
+  renderLeaderboard(); renderSideLB();
+});
+$('shareBtnSide').addEventListener('click', ()=>{
+  const text = `${$('rName').textContent} • ${$('rLevel').textContent} • dari Soul Awakening`;
+  navigator.clipboard.writeText(text).then(()=> alert('Teks hasil disalin ke clipboard ✓'));
+});
+$('exportBtnSide').addEventListener('click', ()=>{
+  const card = $('resultCard');
+  html2canvas(card).then(canvas=>{
+    const link = document.createElement('a');
+    link.download = 'kartu_spirit.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+});
+
+/* ========== LEVELS / SECTS / ENCYCLO / GALLERY render calls on load ========== */
+renderLevels(); renderSects(); renderEncyclo(); renderGallery(); renderSidePreview(); renderSideLB();
+
+/* ========== QUIZ (Tes Roh) ========== */
+const QUIZ_Q = [
+  {q:'Kamu lebih suka?', opts:['Melatih sendiri','Bergabung tim','Mencari petualangan','Mempelajari artefak']},
+  {q:'Ketika bertemu bahaya, kamu?', opts:['Tenang & analisa','Tancap gas','Melindungi temen','Cari jalan licin']},
+  {q:'Suka elemen?', opts:['Api','Air','Angin','Petir']}
+];
+
+function startQuiz(){
+  let step=0, answers=[];
+  $('quizQ').textContent = QUIZ_Q[0].q; $('quizOptions').innerHTML = '';
+  QUIZ_Q[0].opts.forEach((o,ix)=> {
+    const b=document.createElement('button'); b.className='btn'; b.textContent=o;
+    b.addEventListener('click', ()=> { answers.push(o); step++; next(); });
+    $('quizOptions').appendChild(b);
+  });
+  function next(){
+    if(step>=QUIZ_Q.length){ finishQuiz(answers); return; }
+    $('quizQ').textContent = QUIZ_Q[step].q;
+    $('quizOptions').innerHTML='';
+    QUIZ_Q[step].opts.forEach(o=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=o; b.addEventListener('click', ()=>{ answers.push(o); step++; next(); }); $('quizOptions').appendChild(b); })
+  }
+}
+function finishQuiz(answers){
+  // simple mapping to spirit types
+  const third = answers[2] || 'Fire';
+  let spirit='Unknown';
+  if(third.includes('Api')||third.includes('Fire')) spirit='Phoenix Flame';
+  else if(third.includes('Air')||third.includes('Water')) spirit='Blue Silver Grass';
+  else if(third.includes('Petir')) spirit='Thunder Wolf';
+  else spirit='Clear Sky Hammer';
+  $('quizResult').innerHTML = `<div style="font-weight:700">Rohmu: ${spirit}</div><div class="muted">Berdasarkan jawabanmu</div>`;
+}
+
+/* event wiring */
+$('startQuizBtn').addEventListener('click', startQuiz);
+$('randFill').addEventListener('click', ()=>{ $('iname').value = ['Feng','Tang','Sanz','Liu'][Math.floor(Math.random()*4)]; $('iage').value = 12+Math.floor(Math.random()*30); $('itrain').value = 1+Math.floor(Math.random()*8); });
+$('downloadDemo').addEventListener('click', ()=>{ $('iname').value='Demo'; $('iage').value=28; $('isect').value='Shrek Academy'; $('itrain').value=5; $('runAwaken').click(); setTimeout(()=> $('exportBtnSide').click(),600) });
+
+/* ARENA simulation simple */
+$('arenaFight').addEventListener('click', ()=>{
+  const name = $('arenaName').value.trim() || 'Hero';
+  const enemyPower = 5 + Math.floor(Math.random()*30);
+  const playerPower = 5 + Math.floor(Math.random()*30);
+  const log = [];
+  log.push(`${name} memasuki arena! (Power: ${playerPower})`);
+  log.push(`Musuh muncul! (Power: ${enemyPower})`);
+  const rounds = 3 + Math.floor(Math.random()*3);
+  let p = playerPower, e = enemyPower;
+  for(let i=1;i<=rounds;i++){
+    const dmgP = Math.floor(Math.random()*6);
+    const dmgE = Math.floor(Math.random()*6);
+    e -= dmgP; p -= dmgE;
+    log.push(`Round ${i}: ${name} menyerang (${dmgP}), Musuh menyerang (${dmgE})`);
+    if(e<=0 || p<=0) break;
+  }
+  const outcome = (p>e)? `${name} menang!` : (p===e)? 'Seri!' : 'Musuh menang!';
+  log.push(`Hasil: ${outcome}`);
+  $('arenaLog').innerHTML = log.map(l=> `<div style="margin-bottom:6px">${l}</div>`).join('');
+});
+
+/* LEADERBOARD */
+function renderLeaderboard(){
+  const list = JSON.parse(localStorage.getItem('sd_lb')||'[]');
+  const wrap = $('leaderboardList'); wrap.innerHTML = '';
+  if(!list.length){ wrap.innerHTML = '<div class="muted">Belum ada entri.</div>'; return; }
+  list.slice(0,20).forEach((it,idx)=>{
+    const div = document.createElement('div'); div.className='lb-item';
+    div.innerHTML = `<div style="font-weight:700">${idx+1}. ${it.name}</div><div style="text-align:right;font-size:12px;color:var(--muted)">${it.level}<div style="font-size:11px;color:rgba(255,255,255,0.45)">${it.time}</div></div>`;
+    wrap.appendChild(div);
+  });
+}
+$('clearLB').addEventListener('click', ()=> { if(confirm('Reset leaderboard?')){ localStorage.removeItem('sd_lb'); renderLeaderboard(); renderSideLB(); }})
+$('exportLB').addEventListener('click', ()=> {
+  const data = localStorage.getItem('sd_lb') || '[]';
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='sd_leaderboard.json'; a.click(); URL.revokeObjectURL(url);
+});
+
+/* PROFILE */
+$('saveProfile').addEventListener('click', ()=> {
+  const n = $('profileName').value.trim(); if(!n) return alert('Isi nama dulu');
+  localStorage.setItem('sd_profile', JSON.stringify({name:n}));
+  alert('Profil disimpan');
+});
+$('loadProfile').addEventListener('click', ()=> {
+  const p = JSON.parse(localStorage.getItem('sd_profile')||'null'); if(!p) return alert('Belum ada profil tersimpan');
+  $('iname').value = p.name; alert('Profil dimuat');
+});
+$('resetBtn').addEventListener('click', ()=> { if(confirm('Reset semua data lokal?')){ localStorage.clear(); location.reload(); } });
+
+/* theme handling */
+$('themeBtn').addEventListener('click', ()=> {
+  if(document.body.style.filter==='invert(1)') { document.body.style.filter=''; } else { document.body.style.filter='invert(0.01) hue-rotate(180deg)'; }
+});
+
+/* initial render for leaderboard and sidebar */
+renderLeaderboard(); renderSideLB();
+
+/* ensure first section visible */
+qq('[data-section]').forEach(s=> s.style.display = (s.id==='home')?'block':'none');
+
+</script>
+</body>
+</html>
